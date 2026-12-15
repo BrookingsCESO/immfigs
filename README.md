@@ -13,5 +13,3 @@ Embed with an iframe, e.g.
 ```html
 <iframe src="URL-OF-PAGE" width="100%" height="700" style="border:0;" title="Figure 3"></iframe>
 ```
-
-Source: `updated/figures/interactive/` in the ICE-Enforcement-Project repo. If a page is rebuilt there, copy it here.
