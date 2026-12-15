@@ -25,7 +25,7 @@
   footer { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--muted); }
   footer b { font-weight: 600; color: var(--ink2); }
   footer img { height: 34px; width: auto; flex: none; }
-  .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid #ccc; box-shadow: 0 2px 6px rgba(0,0,0,.15); padding: 8px 10px; font-size: 13px; line-height: 1.45; opacity: 0; transition: opacity .1s; min-width: 190px; z-index: 2; }
+  .tip { position: absolute; pointer-events: none; background: #fff; border: 1px solid #ccc; box-shadow: 0 2px 6px rgba(0,0,0,.15); padding: 8px 10px; font-size: 13px; line-height: 1.45; opacity: 0; min-width: 190px; z-index: 2; }
   .tip .m { font-weight: 700; margin-bottom: 3px; }
   .tip .r { display: flex; justify-content: space-between; gap: 14px; }
   .tip .r span:first-child { display: flex; align-items: center; gap: 5px; }
@@ -50,7 +50,6 @@
 </div>
 <script>
 // No external libraries: plain JavaScript and SVG, so the file works offline and in sandboxed previews.
-// Add ?static to the address to skip the load animation (used for PNG export).
 const RAW = [{"month": "2023-07-01", "interior": 26.4, "border": 73.6}, {"month": "2023-08-01", "interior": 23.14, "border": 76.86}, {"month": "2023-09-01", "interior": 21.72, "border": 78.28}, {"month": "2023-10-01", "interior": 21.2, "border": 78.8}, {"month": "2023-11-01", "interior": 18.31, "border": 81.69}, {"month": "2023-12-01", "interior": 17.96, "border": 82.04}, {"month": "2024-01-01", "interior": 19.59, "border": 80.41}, {"month": "2024-02-01", "interior": 19.17, "border": 80.83}, {"month": "2024-03-01", "interior": 19.57, "border": 80.43}, {"month": "2024-04-01", "interior": 21.58, "border": 78.42}, {"month": "2024-05-01", "interior": 20.95, "border": 79.05}, {"month": "2024-06-01", "interior": 18.74, "border": 81.26}, {"month": "2024-07-01", "interior": 19.12, "border": 80.88}, {"month": "2024-08-01", "interior": 20.41, "border": 79.59}, {"month": "2024-09-01", "interior": 21.42, "border": 78.58}, {"month": "2024-10-01", "interior": 20.99, "border": 79.01}, {"month": "2024-11-01", "interior": 22.39, "border": 77.61}, {"month": "2024-12-01", "interior": 20.87, "border": 79.13}, {"month": "2025-01-01", "interior": 27.09, "border": 72.91}, {"month": "2025-02-01", "interior": 35.79, "border": 64.21}, {"month": "2025-03-01", "interior": 43.94, "border": 56.06}, {"month": "2025-04-01", "interior": 46.74, "border": 53.26}, {"month": "2025-05-01", "interior": 54.39, "border": 45.61}, {"month": "2025-06-01", "interior": 70.2, "border": 29.8}, {"month": "2025-07-01", "interior": 73.9, "border": 26.1}, {"month": "2025-08-01", "interior": 76.96, "border": 23.04}, {"month": "2025-09-01", "interior": 78.19, "border": 21.81}, {"month": "2025-10-01", "interior": 77.78, "border": 22.22}, {"month": "2025-11-01", "interior": 78.83, "border": 21.17}, {"month": "2025-12-01", "interior": 78.09, "border": 21.91}, {"month": "2026-01-01", "interior": 79.19, "border": 20.81}, {"month": "2026-02-01", "interior": 79.55, "border": 20.45}, {"month": "2026-03-01", "interior": 76.12, "border": 23.88}, {"month": "2026-04-01", "interior": 75.26, "border": 24.74}, {"month": "2026-05-01", "interior": 75.61, "border": 24.39}, {"month": "2026-06-01", "interior": 76.62, "border": 23.38}, {"month": "2026-07-01", "interior": 84.63, "border": 15.37}];
 const KEYS = ["interior", "border"];                      // stacked bottom to top
 const COLOR = { interior: "var(--interior)", border: "var(--border)" };
@@ -63,7 +62,6 @@ const pct = v => v + "%";
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag);
   for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
-const STATIC = /static/.test(location.search) || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const DATA = RAW.map(d => ({ ...parse(d.month), interior: d.interior, border: d.border }));
 const N = DATA.length;
@@ -82,7 +80,6 @@ document.getElementById("sr").innerHTML = `<caption>Share of ICE-involved depart
 
 // one rect per month and series
 const rects = KEYS.map(k => Array.from({ length: N }, () => el("rect", { fill: COLOR[k] }, gBars)));
-let shown = STATIC ? 1 : 0;
 
 function layout() {
   const W = Math.max(280, plot.clientWidth);
@@ -109,7 +106,7 @@ function layout() {
   rects.forEach((row, ki) => row.forEach((r, i) => {
     const d = DATA[i], lo = ki === 0 ? 0 : d.interior, hi = ki === 0 ? d.interior : d.interior + d.border;
     r.setAttribute("x", x0(i)); r.setAttribute("width", w);
-    r.setAttribute("y", y(hi * shown)); r.setAttribute("height", Math.max(0, y(lo * shown) - y(hi * shown)));
+    r.setAttribute("y", y(hi)); r.setAttribute("height", Math.max(0, y(lo) - y(hi)));
   }));
   gHit.replaceChildren();
   DATA.forEach((d, i) => {
@@ -133,11 +130,6 @@ function showTip(e, i) {
 function hideTip() { rects.forEach(row => row.forEach(r => r.setAttribute("opacity", 1))); tip.style.opacity = 0; }
 
 layout();
-if (!STATIC) {                                               // short grow-in on load
-  const t0 = performance.now(), ease = t => 1 - Math.pow(1 - t, 3);
-  const tick = now => { const t = Math.max(0, Math.min(1, (now - t0) / 800)); shown = ease(t); layout(); if (t < 1) requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
-}
 let lastW = 0;
 new ResizeObserver(() => { if (plot.clientWidth !== lastW) { lastW = plot.clientWidth; layout(); } }).observe(plot);
 if (document.fonts) document.fonts.ready.then(layout);
