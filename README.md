@@ -7,6 +7,7 @@ Interactive figures for the deportation briefs. Each page is self-contained: the
 | `fig3_removals_returns_toggle.html` | Piece B Figure 3: border and interior removals and returns (tabs) |
 | `fig9_third_country_sankey_interactive.html` | Piece B Figure 9: third-country removals (Sankey; hover for counts) |
 | `fig_source_timeline_interactive.html` | Piece A: data source timeline (add `?static` to the address to skip the animation) |
+| `fig_interior_share_interactive.html` | Share of ICE-involved departures by where the person was apprehended (border vs. interior), monthly, Jul. 2023 - Jul. 2026 |
 
 Embed with an iframe, e.g.
 
